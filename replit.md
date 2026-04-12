@@ -1,75 +1,68 @@
-# Overview
+# Donut AI Assistant
 
-This is a full-stack AI chat application built with React and Express. The application provides a ChatGPT-like interface where users can create multiple chat sessions, send messages, and receive AI-generated responses. It features a modern UI with dark/light theme support, responsive design, and comprehensive chat management capabilities.
+A mobile-first AI chat application with a sleek dark design, called "Donut." Features a multi-model backend with Fast and Ultra modes.
 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
 
+# Design System
+
+- **Theme:** Always dark (black #000000 background)
+- **Lime Green:** `#A3FF33` — input box, log out button
+- **Neon Pink:** `#FF66B2` — Fast/Ultra toggle, profile avatar, trash icons, edit profile button
+- **Gradient Border:** Orange (#FF4500) → Purple → Blue (#3344FF) wrapping the mobile container
+- **Typography:** Inter font
+- **Layout:** Mobile-first centered container (max 430px wide), gradient border on desktop
+
 # System Architecture
 
 ## Frontend Architecture
-The client-side is built using React with TypeScript and follows a component-based architecture:
+- **Framework:** React with TypeScript + Vite
+- **Styling:** Tailwind CSS + custom CSS in `client/src/index.css`
+- **State Management:** TanStack Query for server state, React hooks for local state
+- **Routing:** Wouter (2 pages: `/` chat, `/profile` profile)
+- **No external UI library dependencies** for main UI (built from scratch CSS)
 
-- **UI Framework**: React with TypeScript for type safety
-- **Styling**: Tailwind CSS with shadcn/ui components for consistent design
-- **State Management**: TanStack Query for server state management and React hooks for local state
-- **Routing**: Wouter for lightweight client-side routing
-- **Build Tool**: Vite for fast development and optimized production builds
-- **Theme System**: Custom theme provider supporting light/dark modes with CSS variables
-
-The frontend follows a modular structure with components organized by feature (chat-specific components) and shared UI components. The application uses a responsive design pattern with mobile-first considerations.
+## Key Pages
+- `client/src/pages/chat.tsx` — Main page with all 4 screens (home, sidebar, chat, empty state)
+- `client/src/pages/profile.tsx` — User profile screen (Screen 3)
 
 ## Backend Architecture
-The server-side uses Express.js with TypeScript:
+- **Framework:** Express.js with TypeScript
+- **Storage:** In-memory (MemStorage) — data resets on server restart
+- **AI Service:** `server/services/openai.ts`
 
-- **Framework**: Express.js with TypeScript for API development
-- **Architecture Pattern**: RESTful API design with route-based organization
-- **Data Layer**: Abstract storage interface (IStorage) with in-memory implementation (MemStorage)
-- **Error Handling**: Centralized error handling middleware
-- **Development**: Hot reload support with Vite integration in development mode
+## AI Integration
 
-The backend implements a clean separation between routes, storage, and business logic, making it easy to swap storage implementations.
+### Fast Mode
+- Uses `gpt-4o-mini` (or `openai/gpt-4o-mini` for OpenRouter)
+- Single request, optimized for speed
+
+### Ultra Mode
+- Fires TWO parallel requests to `gpt-4o` with different system prompts:
+  1. Logic/Math expert prompt
+  2. Educational/Explanation expert prompt
+- A third synthesis call to `gpt-4o-mini` combines both responses
+- Optimized for deep, educational, highly accurate answers
+
+### API Key Support
+- Standard OpenAI keys (`sk-...`) — uses `api.openai.com`
+- OpenRouter keys (`sk-or-v1...`) — automatically uses `openrouter.ai/api/v1`
 
 ## Database Design
-The application uses a PostgreSQL database with Drizzle ORM:
+- In-memory storage (no database)
+- Two main entities: chat sessions and messages
 
-- **ORM**: Drizzle ORM for type-safe database operations
-- **Schema**: Two main entities - chat sessions and messages with proper foreign key relationships
-- **Migrations**: Drizzle Kit for database schema management
-- **Connection**: Neon Database serverless connection for PostgreSQL
-
-The schema includes proper indexing and cascading deletes for data integrity.
-
-## Authentication & Security
-Currently implements a basic session-based approach:
-
-- **Session Storage**: PostgreSQL-backed sessions using connect-pg-simple
-- **CORS**: Configured for development and production environments
-- **Input Validation**: Zod schemas for request validation
-- **Environment Variables**: Secure configuration management
+## Screens
+1. **Screen 1 (Home):** Donut 3D graphic (CSS-rendered), suggested prompts, lime green input
+2. **Screen 2 (Sidebar):** History panel slides from left, pink trash icons, profile/settings at bottom
+3. **Screen 3 (Profile):** Pink avatar, user name/email from localStorage, edit/logout buttons
+4. **Screen 4 (Active Chat):** Pink user avatar (left), blue donut bot avatar (right), light pink bubbles
 
 ## External Dependencies
-
-### AI Integration
-- **OpenAI API**: GPT-4o model integration for chat responses and title generation
-- **Configuration**: Environment-based API key management
-- **Error Handling**: Graceful fallbacks for API failures
-
-### Database Services
-- **Neon Database**: Serverless PostgreSQL hosting
-- **Drizzle ORM**: Type-safe database operations and schema management
-- **Connection Pooling**: Built-in connection management
-
-### UI/UX Libraries
-- **Radix UI**: Accessible component primitives for complex UI elements
-- **Tailwind CSS**: Utility-first CSS framework for styling
-- **shadcn/ui**: Pre-built component library based on Radix UI
-- **Lucide React**: Icon library for consistent iconography
-
-### Development Tools
-- **Replit Integration**: Development environment support with cartographer and error overlay
-- **TypeScript**: Full-stack type safety
-- **ESLint/Prettier**: Code quality and formatting (implied by modern setup)
-
-The application is designed to be easily deployable on Replit with built-in development tools and can scale to production environments with minimal configuration changes.
+- OpenAI SDK (also supports OpenRouter via baseURL override)
+- Lucide React icons
+- TanStack Query v5
+- Wouter routing
+- Tailwind CSS

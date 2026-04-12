@@ -2,7 +2,6 @@ import { apiRequest } from "./queryClient";
 import type { ChatSession, Message, InsertChatSession, InsertMessage } from "@shared/schema";
 
 export const api = {
-  // Chat Sessions
   getChatSessions: async (): Promise<ChatSession[]> => {
     const res = await apiRequest("GET", "/api/chat-sessions");
     return res.json();
@@ -27,13 +26,15 @@ export const api = {
     await apiRequest("DELETE", `/api/chat-sessions/${id}`);
   },
 
-  // Messages
   getMessages: async (sessionId: string): Promise<Message[]> => {
     const res = await apiRequest("GET", `/api/chat-sessions/${sessionId}/messages`);
     return res.json();
   },
 
-  sendMessage: async (sessionId: string, message: Omit<InsertMessage, "sessionId">): Promise<Message[]> => {
+  sendMessage: async (
+    sessionId: string,
+    message: Omit<InsertMessage, "sessionId"> & { mode?: string }
+  ): Promise<Message[]> => {
     const res = await apiRequest("POST", `/api/chat-sessions/${sessionId}/messages`, message);
     return res.json();
   },

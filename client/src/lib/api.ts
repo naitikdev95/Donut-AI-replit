@@ -1,5 +1,5 @@
 import { apiRequest } from "./queryClient";
-import type { ChatSession, Message, InsertChatSession, InsertMessage } from "@shared/schema";
+import type { ChatSession, Message, InsertChatSession } from "@shared/schema";
 
 export const api = {
   getChatSessions: async (): Promise<ChatSession[]> => {
@@ -7,18 +7,8 @@ export const api = {
     return res.json();
   },
 
-  getChatSession: async (id: string): Promise<ChatSession> => {
-    const res = await apiRequest("GET", `/api/chat-sessions/${id}`);
-    return res.json();
-  },
-
   createChatSession: async (session: InsertChatSession): Promise<ChatSession> => {
     const res = await apiRequest("POST", "/api/chat-sessions", session);
-    return res.json();
-  },
-
-  updateChatSession: async (id: string, updates: Partial<ChatSession>): Promise<ChatSession> => {
-    const res = await apiRequest("PATCH", `/api/chat-sessions/${id}`, updates);
     return res.json();
   },
 
@@ -33,13 +23,15 @@ export const api = {
 
   sendMessage: async (
     sessionId: string,
-    message: Omit<InsertMessage, "sessionId"> & { mode?: string }
+    payload: {
+      content: string;
+      role: "user" | "assistant";
+      mode?: string;
+      imageBase64?: string;
+      imageMimeType?: string;
+    }
   ): Promise<Message[]> => {
-    const res = await apiRequest("POST", `/api/chat-sessions/${sessionId}/messages`, message);
+    const res = await apiRequest("POST", `/api/chat-sessions/${sessionId}/messages`, payload);
     return res.json();
-  },
-
-  clearMessages: async (sessionId: string): Promise<void> => {
-    await apiRequest("DELETE", `/api/chat-sessions/${sessionId}/messages`);
   },
 };

@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "katex/dist/katex.min.css";
 
 @tailwind base;
 @tailwind components;
@@ -263,6 +264,31 @@
   font-size: 14px;
   line-height: 1.5;
 }
+
+.bubble-bot-img {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 18px 18px 18px 5px;
+  padding: 10px;
+  max-width: 80%;
+}
+
+.math-block {
+  margin: 8px 0;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.math-content {
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.katex-display {
+  margin: 6px 0;
+}
+
 
 .avatar-user {
   width: 34px;
